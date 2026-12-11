@@ -97,11 +97,18 @@
       ]).then(function (rows) {
         summary = {
           patient: rows[0],
-          problems: rows[1],
-          allergies: rows[2],
-          medications: rows[3],
-          immunizations: rows[4],
-          results: rows[5]
+          problems: rows[1].items,
+          allergies: rows[2].items,
+          medications: rows[3].items,
+          immunizations: rows[4].items,
+          results: rows[5].items,
+          availability: {
+            problems: rows[1].available,
+            allergies: rows[2].available,
+            medications: rows[3].available,
+            immunizations: rows[4].available,
+            results: rows[5].available
+          }
         };
         return summary;
       });
@@ -110,9 +117,14 @@
     function search(client, type, patientId) {
       return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20")
         .then(function (bundle) {
-          return ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
+          return {
+            items: ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean),
+            available: true
+          };
         })
-        .catch(function () { return []; });
+        .catch(function () {
+          return { items: [], available: false };
+        });
     }
 
     function showSummary(data) {
@@ -125,19 +137,21 @@
         patient.birthDate || "birth date not recorded",
         formatAge(patient.birthDate)
       ].join(" · ");
-      fillList("problems", data.problems, function (item) { return codeText(item.code); });
-      fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
-      fillList("medications", data.medications, medicationName);
-      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
-      fillList("results", data.results, resultLine);
+      fillList("problems", data.problems, function (item) { return codeText(item.code); }, data.availability.problems);
+      fillList("allergies", data.allergies, function (item) { return codeText(item.code); }, data.availability.allergies);
+      fillList("medications", data.medications, medicationName, data.availability.medications);
+      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); }, data.availability.immunizations);
+      fillList("results", data.results, resultLine, data.availability.results);
     }
 
-    function fillList(id, items, label) {
+    function fillList(id, items, label, available) {
       var list = document.getElementById(id);
       list.textContent = "";
-      if (!items.length) {
+      if (!available || !items.length) {
         var empty = document.createElement("li");
-        empty.textContent = "None recorded";
+        empty.textContent = available
+          ? "No information recorded in this section."
+          : "Unable to load this information. Please try again.";
         list.appendChild(empty);
         return;
       }
@@ -226,11 +240,11 @@
         title: "International Patient Summary",
         author: [{ display: "SMART Patient App" }],
         section: [
-          section("Problems", "11450-4", problems),
-          section("Allergies and intolerances", "48765-2", allergies),
-          section("Medications", "10160-0", medications),
-          section("Immunizations", "11369-6", immunizations),
-          section("Results", "30954-2", results)
+          section("Problems", "11450-4", problems, data.availability.problems),
+          section("Allergies and intolerances", "48765-2", allergies, data.availability.allergies),
+          section("Medications", "10160-0", medications, data.availability.medications),
+          section("Immunizations", "11369-6", immunizations, data.availability.immunizations),
+          section("Results", "30954-2", results, data.availability.results)
         ]
       };
       entries.unshift(entry(composition));
@@ -248,12 +262,16 @@
       return { fullUrl: "urn:uuid:" + resource.id, resource: resource };
     }
 
-    function section(title, code, entries) {
+    function section(title, code, entries, available) {
       var section = { title: title, code: loinc(code, title) };
       if (entries.length) {
         section.entry = entries.map(function (item) { return { reference: item.fullUrl }; });
       } else {
-        section.emptyReason = { text: "No information available" };
+        section.emptyReason = {
+          text: available
+            ? "No information available"
+            : "Information could not be retrieved"
+        };
       }
       return section;
     }
