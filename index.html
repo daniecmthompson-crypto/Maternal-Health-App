@@ -153,10 +153,14 @@
       width: fit-content;
       margin: 0.75rem 0 0;
       padding: 0.85rem;
-      background: white;
+      background: #ffffff;
       border: 1px solid var(--line);
       border-radius: 12px;
+      min-height: 0;
+      align-items: center;
+      justify-content: center;
     }
+    #qr img, #qr canvas { display: block; max-width: 100%; height: auto; }
     #sign-out { color: var(--sage-dark); font-weight: 650; }
     @media (max-width: 700px) {
       body { padding: 1.5rem 0.85rem; }
@@ -228,7 +232,7 @@
         <p id="share-status" class="muted" role="status"></p>
         <textarea id="share-link" hidden readonly aria-label="Shareable health summary link"></textarea>
         <p><button id="copy-link" type="button" hidden>Copy Link</button></p>
-        <p id="qr" aria-label="QR code for the SMART Health Link"></p>
+        <div id="qr" role="img" aria-label="QR code for the SMART Health Link"></div>
       </section>
 
       <p><a href="./" id="sign-out">Sign out</a></p>
@@ -410,14 +414,20 @@
 
     function drawQr(text) {
       var holder = document.getElementById("qr");
-      holder.style.display = "block";
+      if (typeof QRCode === "undefined") {
+        throw new Error("The QR-code library did not load. Please refresh the page and try again.");
+      }
       holder.textContent = "";
+      holder.style.display = "flex";
       new QRCode(holder, {
         text: text,
         width: 240,
         height: 240,
         correctLevel: QRCode.CorrectLevel.L
       });
+      if (!holder.querySelector("img, canvas")) {
+        throw new Error("The QR code could not be displayed. Please try creating the link again.");
+      }
     }
 
     function ipsBundle(data) {
