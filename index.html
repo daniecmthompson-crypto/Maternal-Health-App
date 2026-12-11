@@ -7,20 +7,137 @@
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
+    :root {
+      --sage: #718875;
+      --sage-dark: #405b48;
+      --sage-pale: #e7eee5;
+      --cream: #f7f6ef;
+      --paper: #fffefa;
+      --ink: #29372f;
+      --muted: #667269;
+      --line: #dce4d9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.55;
+      padding: 2.5rem 1rem;
+    }
+    main { max-width: 54rem; margin: 0 auto; }
+    h1 {
+      color: var(--sage-dark);
+      font-size: clamp(2rem, 5vw, 2.6rem);
+      letter-spacing: -0.04em;
+      margin: 0 0 0.35rem;
+    }
+    h1::after {
+      content: "A clear, shareable view of your health information";
+      display: block;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 400;
+      letter-spacing: 0;
+      margin-top: 0.35rem;
+    }
     section { margin-top: 1.5rem; }
-    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
+    #signed-out, #record > p, #record > ul, #record > h2, #record > section {
+      border-radius: 14px;
+    }
+    #signed-out {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 1.5rem;
+      box-shadow: 0 8px 24px rgba(48, 69, 53, 0.06);
+    }
+    h2 {
+      color: var(--sage-dark);
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 1.15rem 0 0;
+      padding: 0.75rem 1rem;
+      background: var(--sage-pale);
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      border-radius: 12px 12px 0 0;
+    }
+    #identity {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 0 0 12px 12px;
+      margin: 0;
+      padding: 1rem;
+      font-weight: 600;
+    }
+    ul {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-top: 0;
+      border-radius: 0 0 12px 12px;
+      margin: 0;
+      padding: 0.85rem 1.25rem 0.95rem 2.4rem;
+    }
+    li { padding: 0.18rem 0; }
+    #record > section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 1.25rem;
+      margin-top: 1.5rem;
+      box-shadow: 0 8px 24px rgba(48, 69, 53, 0.05);
+    }
+    #record > section h2 {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      margin: 0 0 0.5rem;
+      font-size: 1.15rem;
+    }
     button, textarea { font: inherit; }
-    textarea { width: 100%; min-height: 6rem; }
+    button, #signed-out a {
+      display: inline-block;
+      border: 0;
+      border-radius: 999px;
+      background: var(--sage-dark);
+      color: white;
+      padding: 0.7rem 1.15rem;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button:hover, #signed-out a:hover { background: var(--sage); }
+    textarea {
+      width: 100%;
+      min-height: 6rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.75rem;
+      background: #fbfcf8;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
     .error { color: #8a1f1f; }
-    .muted { color: #444; }
-    #qr { display: none; margin-top: 0.75rem; }
+    .muted { color: var(--muted); }
+    #qr {
+      display: none;
+      width: fit-content;
+      margin: 0.75rem 0 0;
+      padding: 0.85rem;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    #sign-out { color: var(--sage-dark); font-weight: 650; }
+    @media (max-width: 600px) {
+      body { padding: 1.5rem 0.85rem; }
+      #signed-out, #record > section { padding: 1rem; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>My summary</h1>
+    <h1>My Health Summary</h1>
 
     <section id="signed-out">
       <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
