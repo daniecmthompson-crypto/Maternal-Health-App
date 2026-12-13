@@ -10,21 +10,28 @@ The app is based on the supplied SMART patient app starter project. The updated 
 
 ## 2. Live application and repository
 
-- **Application:** https://daniecmthompson-crypto.github.io/Maternal-Health-App/
-- **Patient sign-in page:** https://daniecmthompson-crypto.github.io/Maternal-Health-App/launch.html
-- **Health check page:** https://daniecmthompson-crypto.github.io/Maternal-Health-App/health.html
-- **GitHub repository:** https://github.com/daniecmthompson-crypto/Maternal-Health-App
+- **Application:** [https://daniecmthompson-crypto.github.io/Maternal-Health-App/](https://daniecmthompson-crypto.github.io/Maternal-Health-App/)
+- **Patient sign-in page:** [https://daniecmthompson-crypto.github.io/Maternal-Health-App/launch.html](https://daniecmthompson-crypto.github.io/Maternal-Health-App/launch.html)
+- **Health check page:** [https://daniecmthompson-crypto.github.io/Maternal-Health-App/health.html](https://daniecmthompson-crypto.github.io/Maternal-Health-App/health.html)
+- **GitHub repository:** [https://github.com/daniecmthompson-crypto/Maternal-Health-App](https://github.com/daniecmthompson-crypto/Maternal-Health-App)
 
 ## 3. Launch instructions
 
 The app is configured for a **patient-standalone SMART launch** using the SMART Health IT R4 sandbox.
 
-1. Open the patient sign-in page:  
-   https://daniecmthompson-crypto.github.io/Maternal-Health-App/launch.html
+1. Open the patient sign-in page:
+   [https://daniecmthompson-crypto.github.io/Maternal-Health-App/launch.html](https://daniecmthompson-crypto.github.io/Maternal-Health-App/launch.html)
+
+   Reviewers should begin with the patient sign-in page rather than opening `index.html` directly.
+
 2. The launch page starts the SMART Health IT R4 sandbox. The FHIR server base URL is supplied as the `iss` value in the authorization request. In this project, the page constructs that URL using the sandbox's R4 simulator address and launch options.
+
 3. Sign in/select a patient in the sandbox when prompted and approve the requested access.
+
 4. The sandbox redirects the browser to the app's `index.html` page after authorization.
+
 5. The app loads the signed-in patient's information and displays the summary.
+
 6. Select **Create health link** to create an encrypted summary link and QR code. Scan the QR code with another device to open the shared summary.
 
 A successful launch displays the patient's demographic information and the Problems, Allergies, Medications, Immunizations, and Results sections.
@@ -37,8 +44,9 @@ The settings are in `launch.html`:
 - **FHIR server (`iss`):** The SMART Health IT R4 simulator. The app constructs the simulator URL in `sandboxIss`; the authorization request passes it as `iss`.
 - **SMART configuration discovery:** The SMART on FHIR client library uses the FHIR server's SMART configuration to discover the authorization and token endpoints needed for the launch.
 - **Client ID:** `my_web_app`. This identifies the public app to the sandbox. It is not a client secret, password, or access token.
-- **Redirect URI:** `index.html`, which resolves to the app's published page:  
-  `https://daniecmthompson-crypto.github.io/Maternal-Health-App/index.html`  
+- **Redirect URI:** `index.html`, which resolves to the app's published page:
+  [https://daniecmthompson-crypto.github.io/Maternal-Health-App/index.html](https://daniecmthompson-crypto.github.io/Maternal-Health-App/index.html)
+
   The redirect URI registered/accepted by the authorization server must match the app's redirect URI.
 - **Authorization function:** `FHIR.oauth2.authorize({...})` starts the SMART authorization process and redirects the browser to the authorization server.
 - **Return handling:** `FHIR.oauth2.ready()` runs on the return page. The SMART client library completes the authorization handling, makes the authorized FHIR client available, and supplies the patient context used by the app.
@@ -67,14 +75,14 @@ The authorization server determines which requested scopes are granted. The gran
 
 After authorization, the app uses the SMART client to retrieve the signed-in patient's record from the FHIR server.
 
-| FHIR resource | How the app uses it |
-| --- | --- |
-| `Patient` | Displays patient name, gender, date of birth, and calculated age. |
-| `Condition` | Populates the Problems section. |
-| `AllergyIntolerance` | Populates the Allergies section. |
-| `MedicationRequest` | Populates the Medications section. |
-| `Immunization` | Populates the Immunizations section. |
-| `Observation` | Populates the Results section. |
+| FHIR resource        | How the app uses it                                               |
+| -------------------- | ----------------------------------------------------------------- |
+| `Patient`            | Displays patient name, gender, date of birth, and calculated age. |
+| `Condition`          | Populates the Problems section.                                   |
+| `AllergyIntolerance` | Populates the Allergies section.                                  |
+| `MedicationRequest`  | Populates the Medications section.                                |
+| `Immunization`       | Populates the Immunizations section.                              |
+| `Observation`        | Populates the Results section.                                    |
 
 The app obtains the patient ID from the SMART launch context. It then searches the relevant resource types using that patient ID. The results are assembled in the browser into a summary object and displayed in the matching sections.
 
@@ -109,7 +117,9 @@ Known limitations include:
 - The information shown depends on what the sandbox returns and what access the authorization server grants.
 - The app is an educational demonstration, not a medical device or a substitute for professional clinical review. Information should be verified with the patient's healthcare provider.
 
-## 7. SMART Health Link and QR-code sharing
+## 7. Requirement 6: Kill the Clipboard — SMART Health Link and QR-code sharing
+
+The app includes a patient-facing health information sharing workflow that addresses the Kill the Clipboard requirement.
 
 When the user selects **Create health link**, the app:
 
@@ -119,9 +129,13 @@ When the user selects **Create health link**, the app:
 4. Creates a SMART Health Link that contains the link information and decryption key.
 5. Displays a shareable viewer URL and a QR code.
 
-The recipient can scan the QR code or open the link to view the shared summary. The link is designed to make it easier to share a portable health summary rather than manually re-entering the same information. The recipient experience was tested by scanning the generated QR code with a phone and confirming that the summary opened.
+The recipient can scan the QR code or open the link to view the shared summary. The link is designed to make it easier to share a portable health summary rather than manually re-entering the same information.
+
+The recipient experience was tested by scanning the generated QR code with a phone and confirming that the summary opened.
 
 **Demo limitation:** The app uses a public SHL demonstration server so the workflow can be tested without setting up a separate hosting service. This is for educational demonstration only. The demonstration service is not represented as a production hosting solution. A real deployment would require an appropriately secured, supported hosting environment and a privacy/security review.
+
+**Future improvements:** Potential improvements include using a dedicated, production-ready SMART Health Link hosting service, expanding the types of health information included, and conducting additional security and interoperability testing before real-world use.
 
 ## 8. Responsible development and privacy
 
@@ -134,21 +148,21 @@ The recipient can scan the QR code or open the link to view the shared summary. 
 
 ## 9. Main project files
 
-| File | Purpose |
-| --- | --- |
-| `index.html` | Displays the patient summary, retrieves FHIR resources, assembles the IPS-style document, and creates the SMART Health Link and QR code. |
-| `launch.html` | Starts the patient-standalone SMART authorization flow. |
-| `health.html` | Provides a basic GitHub Pages hosting check. |
-| `.nojekyll` | Helps GitHub Pages serve the repository files as-is. |
-| `README.md` | Documents the app, configuration, launch, data use, sharing workflow, and limitations. |
+| File          | Purpose                                                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`  | Displays the patient summary, retrieves FHIR resources, assembles the IPS-style document, and creates the SMART Health Link and QR code. |
+| `launch.html` | Starts the patient-standalone SMART authorization flow.                                                                                  |
+| `health.html` | Provides a basic GitHub Pages hosting check.                                                                                             |
+| `.nojekyll`   | Helps GitHub Pages serve the repository files as-is.                                                                                     |
+| `README.md`   | Documents the app, configuration, launch, data use, sharing workflow, and limitations.                                                   |
 
 ## 10. Testing checklist
 
 - [x] Open the published patient sign-in page.
 - [x] Complete patient-standalone sign-in through the SMART Health IT R4 sandbox.
-- [x] Return to the app and display the patient summary.
-- [x] Display the Problems, Allergies, Medications, Immunizations, and Results sections.
 - [x] Generate a SMART Health Link.
 - [x] Display the QR code and shareable viewer link.
+- [x] Return to the app and display the patient summary.
+- [x] Display the Problems, Allergies, Medications, Immunizations, and Results sections.
 - [x] Scan the QR code with a phone and confirm that the shared summary opens.
-- [x] Update empty and unavailable resource-search messages so failed retrieval is not shown as an empty record.
+- [x] Updated the application to distinguish successfully retrieved empty results from failed resource requests.
